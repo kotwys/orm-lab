@@ -84,7 +84,11 @@ public class Program
         var date = DateTime.Parse(dateText, null).Date;
 
         var mark = context.Marks.Find(studentId, courseId, date);
-        if (mark != null)
+        if (mark != null && mark.ReadOnly)
+        {
+            Console.WriteLine("Оценка защищена от изменений");
+        }
+        else if (mark != null)
         {
             Console.WriteLine("[Найдена оценка]");
             var answer = Ask(
@@ -236,7 +240,8 @@ public class Program
                         Console.WriteLine($"      <{student.Id}> {student.FamilyName.ToUpper()} {student.GivenName}");
                         foreach (var mark in g2)
                         {
-                            Console.WriteLine($"        {mark.Date:dd.MM.yyyy}: {mark.Value}");
+                            var icon = mark.ReadOnly ? " 🔒" : "";
+                            Console.WriteLine($"        {mark.Date:dd.MM.yyyy}: {mark.Value}{icon}");
                         }
                     }
                 }

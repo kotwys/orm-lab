@@ -64,6 +64,9 @@ namespace task.Migrations
                     b.Property<DateTime>("Date")
                         .HasColumnType("TEXT");
 
+                    b.Property<bool>("ReadOnly")
+                        .HasColumnType("INTEGER");
+
                     b.Property<uint>("Value")
                         .HasColumnType("INTEGER");
 

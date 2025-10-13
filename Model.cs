@@ -61,6 +61,7 @@ namespace Lab2.Model
         public int CourseId { get; set; }
         public DateTime Date { get; set; }
         public uint Value { get; set; }
+        public bool ReadOnly { get; set; }
 
         public Student Student { get; set; } = null!;
         public Course Course { get; set; } = null!;
