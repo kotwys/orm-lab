@@ -10,7 +10,8 @@ public class Program
 {
     const string WELCOME_STRING =
         "Доступные команды:\n" +
-        "  students - просмотреть список студентов\n" +
+        "  people   - вывести список работников и студентов\n" +
+        "  groups   - просмотреть студенческие группы\n" +
         "  courses  - просмотреть список дисциплин\n" +
         "  terms    - показать список семестров\n" +
         "  sheet    - просмотреть журнал оценок\n" +
@@ -35,8 +36,11 @@ public class Program
 
                 switch (input.Trim()) {
                     case "": break;
-                    case "students":
-                        PrintStudents();
+                    case "people":
+                        PrintPeople();
+                        break;
+                    case "groups":
+                        PrintGroups();
                         break;
                     case "courses":
                         PrintCourses();
@@ -65,17 +69,44 @@ public class Program
         }
     }
 
+    private static Func<string, (bool, TEntity?)> entityFinder<TEntity>(
+        DbSet<TEntity> table,
+        string notFoundMessage
+    ) where TEntity : class
+    {
+        return input =>
+        {
+            if (int.TryParse(input, out var id))
+            {
+                var entity = table.Find(id);
+                if (entity != null)
+                {
+                    return (true, entity);
+                }
+                else
+                {
+                    Console.WriteLine(notFoundMessage);
+                    return (false, default);
+                }
+            }
+            else
+            {
+                return (false, default);
+            }
+        };
+    }
+
     static void HandleMark()
     {
-        var courseId = Ask(
+        var course = Ask(
             "ИД курса (? = показать список): ",
-            input => (int.TryParse(input, out var v), v),
+            entityFinder(context.Courses, "Курс не найден"),
             PrintCourses
         );
-        var studentId = Ask(
+        var student = Ask(
             "ИД студента (? = показать список): ",
-            input => (int.TryParse(input, out var v), v),
-            PrintStudents
+            entityFinder(context.Students, "Студент не найден"),
+            PrintGroups
         );
         var dateText = Ask(
             "Дата: ",
@@ -83,7 +114,7 @@ public class Program
         );
         var date = DateTime.Parse(dateText, null).Date;
 
-        var mark = context.Marks.Find(studentId, courseId, date);
+        var mark = context.Marks.Find(student.Id, course.Id, date);
         if (mark != null && mark.ReadOnly)
         {
             Console.WriteLine("Оценка защищена от изменений");
@@ -118,8 +149,8 @@ public class Program
             );
             mark = new Mark
             {
-                StudentId = studentId,
-                CourseId = courseId,
+                StudentId = student.Id,
+                CourseId = course.Id,
                 Date = date,
                 Value = answer,
             };
@@ -168,7 +199,26 @@ public class Program
         }
     }
 
-    static void PrintStudents()
+    static void PrintPeople()
+    {
+        foreach (var person in context.People.OrderBy(p => p.FamilyName).ToList())
+        {
+            switch (person)
+            {
+                case Student s:
+                    context.Entry(s).Navigation("Group").Load();
+                    break;
+                case UniversityStaff u:
+                    context.Entry(u).Navigation("Position").Load();
+                    break;
+                default:
+                    throw new ArgumentException("Invalid person type");
+            }
+            Console.WriteLine(person);
+        }
+    }
+
+    static void PrintGroups()
     {
         foreach (var group_ in context.Groups.Include(g => g.Students))
         {

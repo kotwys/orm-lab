@@ -77,11 +77,16 @@ namespace task.Migrations
                     b.ToTable("Marks");
                 });
 
-            modelBuilder.Entity("Lab2.Model.Student", b =>
+            modelBuilder.Entity("Lab2.Model.Person", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("INTEGER");
+
+                    b.Property<string>("Discriminator")
+                        .IsRequired()
+                        .HasMaxLength(21)
+                        .HasColumnType("TEXT");
 
                     b.Property<string>("FamilyName")
                         .IsRequired()
@@ -91,14 +96,45 @@ namespace task.Migrations
                         .IsRequired()
                         .HasColumnType("TEXT");
 
-                    b.Property<int>("GroupId")
+                    b.HasKey("Id");
+
+                    b.ToTable("People");
+
+                    b.HasDiscriminator().HasValue("Person");
+
+                    b.UseTphMappingStrategy();
+                });
+
+            modelBuilder.Entity("Lab2.Model.Position", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
                         .HasColumnType("INTEGER");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
 
                     b.HasKey("Id");
 
-                    b.HasIndex("GroupId");
+                    b.ToTable("Positions");
 
-                    b.ToTable("Students");
+                    b.HasData(
+                        new
+                        {
+                            Id = -1,
+                            Name = "Профессор"
+                        },
+                        new
+                        {
+                            Id = -2,
+                            Name = "Доцент"
+                        },
+                        new
+                        {
+                            Id = -3,
+                            Name = "Ассистент"
+                        });
                 });
 
             modelBuilder.Entity("Lab2.Model.Term", b =>
@@ -116,6 +152,30 @@ namespace task.Migrations
                     b.HasKey("StartDate");
 
                     b.ToTable("Terms");
+                });
+
+            modelBuilder.Entity("Lab2.Model.Student", b =>
+                {
+                    b.HasBaseType("Lab2.Model.Person");
+
+                    b.Property<int>("GroupId")
+                        .HasColumnType("INTEGER");
+
+                    b.HasIndex("GroupId");
+
+                    b.HasDiscriminator().HasValue("Student");
+                });
+
+            modelBuilder.Entity("Lab2.Model.UniversityStaff", b =>
+                {
+                    b.HasBaseType("Lab2.Model.Person");
+
+                    b.Property<int>("PositionId")
+                        .HasColumnType("INTEGER");
+
+                    b.HasIndex("PositionId");
+
+                    b.HasDiscriminator().HasValue("UniversityStaff");
                 });
 
             modelBuilder.Entity("Lab2.Model.Mark", b =>
@@ -146,6 +206,17 @@ namespace task.Migrations
                         .IsRequired();
 
                     b.Navigation("Group");
+                });
+
+            modelBuilder.Entity("Lab2.Model.UniversityStaff", b =>
+                {
+                    b.HasOne("Lab2.Model.Position", "Position")
+                        .WithMany()
+                        .HasForeignKey("PositionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Position");
                 });
 
             modelBuilder.Entity("Lab2.Model.Course", b =>
