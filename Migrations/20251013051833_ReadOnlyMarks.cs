@@ -1,8 +1,8 @@
-﻿using Microsoft.EntityFrameworkCore.Migrations;
+using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
 
-namespace task.Migrations
+namespace Data.Migrations
 {
     /// <inheritdoc />
     public partial class ReadOnlyMarks : Migration
