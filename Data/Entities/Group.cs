@@ -9,5 +9,8 @@ namespace Data.Entities
         public uint EnrollYear { get; set; }
 
         public ICollection<Student> Students { get; } = new List<Student>();
+
+        public Domain.Entities.Group ToDomain() =>
+            new(Id, Name, EnrollYear);
     }
 }

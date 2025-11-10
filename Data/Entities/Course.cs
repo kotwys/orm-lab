@@ -7,5 +7,8 @@ namespace Data.Entities
         public uint Credits { get; set; }
 
         public ICollection<Mark> Marks { get; } = new List<Mark>();
+
+        public Domain.Entities.Course ToDomain() =>
+            new(Id, Name, Credits);
     }
 }

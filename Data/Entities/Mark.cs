@@ -14,5 +14,8 @@ namespace Data.Entities
 
         public Student Student { get; set; } = null!;
         public Course Course { get; set; } = null!;
+
+        public Domain.Entities.Mark ToDomain() =>
+            new(StudentId, CourseId, Date, Value, ReadOnly);
     }
 }

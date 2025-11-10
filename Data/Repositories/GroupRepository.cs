@@ -8,34 +8,15 @@ namespace Data.Repositories
     {
         private readonly MarkSheetContext _context;
 
-        public GroupRepository(MarkSheetContext context)
-        {
+        public GroupRepository(MarkSheetContext context) =>
             _context = context;
-        }
 
-        public List<Domain.Entities.Group> GetAll()
-        {
-            return _context.Groups
-                .Include(g => g.Students)
-                .Select(g => ToDomain(g))
-                .ToList();
-        }
+        public List<Domain.Entities.Group> GetAll() =>
+            _context.Groups.Select(g => g.ToDomain()).ToList();
 
-        public Domain.Entities.Group? GetById(int id)
-        {
-            var group = _context.Groups
-                .Include(g => g.Students)
-                .FirstOrDefault(g => g.Id == id);
-            return group != null ? ToDomain(group) : null;
-        }
-
-        private static Domain.Entities.Group ToDomain(Data.Entities.Group group)
-        {
-            return new Domain.Entities.Group(
-                group.Id,
-                group.Name,
-                group.EnrollYear
-            );
-        }
+        public Domain.Entities.Group? GetById(int id) =>
+            _context.Groups
+                .FirstOrDefault(g => g.Id == id)?
+                .ToDomain();
     }
 }

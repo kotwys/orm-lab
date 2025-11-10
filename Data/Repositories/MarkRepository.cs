@@ -8,16 +8,13 @@ namespace Data.Repositories
     {
         private readonly MarkSheetContext _context;
 
-        public MarkRepository(MarkSheetContext context)
-        {
+        public MarkRepository(MarkSheetContext context) =>
             _context = context;
-        }
 
-        public Domain.Entities.Mark? Find(int studentId, int courseId, DateTime date)
-        {
-            var mark = _context.Marks.Find(studentId, courseId, date);
-            return mark != null ? ToDomain(mark) : null;
-        }
+        public Domain.Entities.Mark? Find(
+            int studentId, int courseId, DateTime date
+        ) =>
+            _context.Marks.Find(studentId, courseId, date)?.ToDomain();
 
         public void Add(Domain.Entities.Mark mark)
         {
@@ -34,11 +31,14 @@ namespace Data.Repositories
 
         public void Update(Domain.Entities.Mark mark)
         {
-            var entity = _context.Marks.Find(mark.StudentId, mark.CourseId, mark.Date);
+            var entity = _context.Marks.Find(
+                mark.StudentId,
+                mark.CourseId,
+                mark.Date
+            );
             if (entity != null)
             {
                 entity.Value = mark.Value;
-                entity.ReadOnly = mark.ReadOnly;
             }
         }
 
@@ -51,25 +51,7 @@ namespace Data.Repositories
             }
         }
 
-        public List<Domain.Entities.Mark> GetAll()
-        {
-            return _context.Marks
-                .Include(m => m.Course)
-                .Include(m => m.Student)
-                .ThenInclude(s => s.Group)
-                .Select(m => ToDomain(m))
-                .ToList();
-        }
-
-        private static Domain.Entities.Mark ToDomain(Data.Entities.Mark mark)
-        {
-            return new Domain.Entities.Mark(
-                mark.StudentId,
-                mark.CourseId,
-                mark.Date,
-                mark.Value,
-                mark.ReadOnly
-            );
-        }
+        public List<Domain.Entities.Mark> GetAll() =>
+            _context.Marks.Select(m => m.ToDomain()).ToList();
     }
 }

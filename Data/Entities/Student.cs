@@ -6,5 +6,8 @@ namespace Data.Entities
 
         public Group Group { get; set; } = null!;
         public ICollection<Mark> Marks { get; } = null!;
+
+        public Domain.Entities.Student ToDomain() =>
+            new(Id, FamilyName, GivenName, GroupId, Group.Name, Group.EnrollYear);
     }
 }

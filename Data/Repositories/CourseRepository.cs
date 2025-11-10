@@ -7,31 +7,13 @@ namespace Data.Repositories
     {
         private readonly MarkSheetContext _context;
 
-        public CourseRepository(MarkSheetContext context)
-        {
+        public CourseRepository(MarkSheetContext context) =>
             _context = context;
-        }
 
-        public List<Domain.Entities.Course> GetAll()
-        {
-            return _context.Courses
-                .Select(c => ToDomain(c))
-                .ToList();
-        }
+        public List<Domain.Entities.Course> GetAll() =>
+            _context.Courses.Select(c => c.ToDomain()).ToList();
 
-        public Domain.Entities.Course? GetById(int id)
-        {
-            var course = _context.Courses.Find(id);
-            return course != null ? ToDomain(course) : null;
-        }
-
-        private static Domain.Entities.Course ToDomain(Data.Entities.Course course)
-        {
-            return new Domain.Entities.Course(
-                course.Id,
-                course.Name,
-                course.Credits
-            );
-        }
+        public Domain.Entities.Course? GetById(int id) =>
+            _context.Courses.Find(id)?.ToDomain();
     }
 }
