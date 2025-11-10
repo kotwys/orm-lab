@@ -1,14 +1,14 @@
 namespace UI.Entities
 {
-    public class UniversityStaff
+    public record UniversityStaff(
+        int Id,
+        string FamilyName,
+        string GivenName,
+        int PositionId,
+        string PositionName
+    ) : Person(Id, FamilyName, GivenName)
     {
-        public int Id { get; set; }
-        public string FamilyName { get; set; } = null!;
-        public string GivenName { get; set; } = null!;
-        public int PositionId { get; set; }
-        public string PositionName { get; set; } = null!;
-
         public override string ToString() =>
-            $"{FamilyName.ToUpper()} {GivenName}, {PositionName.ToLower()}";
+            $"{base.ToString()}, {PositionName.ToLower()}";
     }
 }

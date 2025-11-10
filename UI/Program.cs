@@ -4,6 +4,7 @@ using Domain.UseCases;
 using Domain.Interactors;
 using Domain.Entities;
 using UI.Entities;
+using static UI.DomainExtensions;
 
 public class EndOfStreamException : Exception
 {
@@ -155,7 +156,9 @@ public class Program
                 : (uint.TryParse(input, out var v), v)
             );
 
-            var result = manageMarksInteractor.UpdateMark(student.Id, course.Id, date, answer);
+            var result = manageMarksInteractor.UpdateMark(
+                student.Id, course.Id, date, answer
+            );
             Console.WriteLine(result.Message);
         }
         else
@@ -164,7 +167,9 @@ public class Program
                 "Поставить новую оценку: ",
                 input => (uint.TryParse(input, out var v), v)
             );
-            var result = manageMarksInteractor.CreateMark(student.Id, course.Id, date, answer);
+            var result = manageMarksInteractor.CreateMark(
+                student.Id, course.Id, date, answer
+            );
             Console.WriteLine(result.Message);
         }
 
@@ -199,16 +204,14 @@ public class Program
 
     static void PrintPeople()
     {
-        var students = studentRepository.GetAll();
-        var staff = universityStaffRepository.GetAll();
-        
-        var studentEntities = students.Select(s => ToUI(s)).ToList();
-        var staffEntities = staff.Select(u => ToUI(u)).ToList();
-        
-        var people = studentEntities.Cast<object>()
-            .Concat(staffEntities.Cast<object>())
-            .OrderBy(p => ((dynamic)p).FamilyName)
+        var students = studentRepository.GetAll()
+            .Select(s => s.ToUI() as Person)
             .ToList();
+        var staff = universityStaffRepository.GetAll()
+            .Select(u => u.ToUI() as Person)
+            .ToList();
+
+        var people = students.Concat(staff).OrderBy(p => p.FamilyName);
 
         foreach (var person in people)
         {
@@ -221,19 +224,18 @@ public class Program
         var groups = groupRepository.GetAll();
         var students = studentRepository.GetAll();
 
-        foreach (var group in groups)
+        foreach (var group_ in groups)
         {
-            var uiGroup = ToUI(group);
-            Console.WriteLine(uiGroup);
+            Console.WriteLine(group_.ToUI());
             
             var groupStudents = students
-                .Where(s => s.GroupId == group.Id)
+                .Where(s => s.GroupId == group_.Id)
                 .OrderBy(s => s.FamilyName)
-                .Select(s => ToUI(s));
-                
+                .Select(s => s.ToUI());
+
             foreach (var student in groupStudents)
             {
-                Console.WriteLine($"    <{student.Id}> {student.FamilyName.ToUpper()} {student.GivenName}");
+                Console.WriteLine($"    {student.ShowInGroup()}");
             }
         }
     }
@@ -243,8 +245,7 @@ public class Program
         var courses = courseRepository.GetAll();
         foreach (var course in courses)
         {
-            var uiCourse = ToUI(course);
-            Console.WriteLine(uiCourse);
+            Console.WriteLine(course.ToUI());
         }
     }
 
@@ -253,8 +254,7 @@ public class Program
         var terms = termRepository.GetAll();
         foreach (var term in terms)
         {
-            var uiTerm = ToUI(term);
-            Console.WriteLine(uiTerm);
+            Console.WriteLine(term.ToUI());
         }
     }
 
@@ -264,104 +264,32 @@ public class Program
 
         foreach (var termData in marksheetData.Terms)
         {
-            var term = termData.Term != null ? ToUI(termData.Term) : null;
-            Console.WriteLine(term != null ? term.Name : "Неизвестный семестр");
-            
+            var term = termData.Term?.ToUI();
+            Console.WriteLine(term?.Name ?? "Неизвестный семестр");
+
             foreach (var courseData in termData.Courses)
             {
-                var uiCourse = ToUI(courseData.Course);
+                var uiCourse = courseData.Course.ToUI();
                 Console.WriteLine($"  {uiCourse}");
-                
+
                 foreach (var groupData in courseData.Groups)
                 {
-                    if (groupData.Group != null)
-                    {
-                        var uiGroup = ToUI(groupData.Group);
-                        Console.WriteLine($"    {uiGroup.Name}");
+                    var uiGroup = groupData.Group.ToUI();
+                    Console.WriteLine($"    {uiGroup.Name}");
                         
-                        foreach (var studentData in groupData.Students)
-                        {
-                            var uiStudent = ToUI(studentData.Student);
-                            Console.WriteLine($"      <{uiStudent.Id}> {uiStudent.FamilyName.ToUpper()} {uiStudent.GivenName}");
+                    foreach (var studentData in groupData.Students)
+                    {
+                        var uiStudent = studentData.Student.ToUI();
+                        Console.WriteLine($"      {uiStudent.ShowInGroup()}");
                             
-                            foreach (var mark in studentData.Marks)
-                            {
-                                var uiMark = ToUI(mark);
-                                Console.WriteLine($"        {uiMark}");
-                            }
+                        foreach (var mark in studentData.Marks)
+                        {
+                            var uiMark = mark.ToUI();
+                            Console.WriteLine($"        {uiMark}");
                         }
                     }
                 }
             }
         }
-    }
-
-    
-
-    static UI.Entities.Student ToUI(Domain.Entities.Student student)
-    {
-        return new UI.Entities.Student
-        {
-            Id = student.Id,
-            FamilyName = student.FamilyName,
-            GivenName = student.GivenName,
-            GroupId = student.GroupId,
-            GroupName = student.GroupName,
-            EnrollYear = student.EnrollYear
-        };
-    }
-
-    static UI.Entities.UniversityStaff ToUI(Domain.Entities.UniversityStaff staff)
-    {
-        return new UI.Entities.UniversityStaff
-        {
-            Id = staff.Id,
-            FamilyName = staff.FamilyName,
-            GivenName = staff.GivenName,
-            PositionId = staff.PositionId,
-            PositionName = staff.PositionName
-        };
-    }
-
-    static UI.Entities.Group ToUI(Domain.Entities.Group group)
-    {
-        return new UI.Entities.Group
-        {
-            Id = group.Id,
-            Name = group.Name,
-            EnrollYear = group.EnrollYear
-        };
-    }
-
-    static UI.Entities.Course ToUI(Domain.Entities.Course course)
-    {
-        return new UI.Entities.Course
-        {
-            Id = course.Id,
-            Name = course.Name,
-            Credits = course.Credits
-        };
-    }
-
-    static UI.Entities.Term ToUI(Domain.Entities.Term term)
-    {
-        return new UI.Entities.Term
-        {
-            StartDate = term.StartDate,
-            EndDate = term.EndDate,
-            Name = term.Name
-        };
-    }
-
-    static UI.Entities.Mark ToUI(Domain.Entities.Mark mark)
-    {
-        return new UI.Entities.Mark
-        {
-            StudentId = mark.StudentId,
-            CourseId = mark.CourseId,
-            Date = mark.Date,
-            Value = mark.Value,
-            ReadOnly = mark.ReadOnly
-        };
     }
 }

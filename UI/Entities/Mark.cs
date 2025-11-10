@@ -1,13 +1,12 @@
 namespace UI.Entities
 {
-    public class Mark
+    public record Mark(
+        int StudentId,
+        int CourseId,
+        DateTime Date,
+        uint Value,
+        bool ReadOnly)
     {
-        public int StudentId { get; set; }
-        public int CourseId { get; set; }
-        public DateTime Date { get; set; }
-        public uint Value { get; set; }
-        public bool ReadOnly { get; set; }
-
         public override string ToString()
         {
             var icon = ReadOnly ? " 🔒" : "";
