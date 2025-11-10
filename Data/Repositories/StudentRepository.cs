@@ -17,6 +17,12 @@ namespace Data.Repositories
                 .Select(s => s.ToDomain())
                 .ToList();
 
+        public IDictionary<int, Domain.Entities.Student> GetLookup() =>
+            _context.Students
+                .Include(s => s.Group)
+                .Select(s => s.ToDomain())
+                .ToDictionary(s => s.Id);
+
         public Domain.Entities.Student? GetById(int id) =>
             _context.Students
                 .Include(s => s.Group)
