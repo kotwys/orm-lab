@@ -7,5 +7,5 @@ namespace Domain.Entities
         int GroupId,
         string GroupName,
         uint EnrollYear
-    );
+    ) : Person(Id, FamilyName, GivenName);
 }

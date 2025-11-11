@@ -4,6 +4,16 @@ namespace UI
 {
     public static class DomainExtensions
     {
+        public static Person ToUI(this Domain.Entities.Person person) =>
+            person switch
+            {
+                Domain.Entities.Student s => s.ToUI(),
+                Domain.Entities.UniversityStaff u => u.ToUI(),
+                _ => throw new ArgumentException(
+                    "Unknown Person type", person.GetType().FullName
+                ),
+            };
+
         public static Student ToUI(this Domain.Entities.Student student) =>
             new(
                 student.Id,

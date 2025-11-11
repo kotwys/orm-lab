@@ -6,5 +6,5 @@ namespace Domain.Entities
         string GivenName,
         int PositionId,
         string PositionName
-    );
+    ) : Person(Id, FamilyName, GivenName);
 }

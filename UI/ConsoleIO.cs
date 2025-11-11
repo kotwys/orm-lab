@@ -1,17 +1,16 @@
-using Data;
-using Data.Repositories;
 using Domain.UseCases;
 using Domain.Interactors;
-using Domain.Entities;
 using UI.Entities;
 using static UI.DomainExtensions;
 
-public class EndOfStreamException : Exception
+namespace UI;
+
+class EndOfStreamException : Exception
 {
     public EndOfStreamException() : base("EOS") { }
 }
 
-public class Program
+public class ConsoleIO
 {
     const string WELCOME_STRING =
         "Доступные команды:\n" +
@@ -24,35 +23,37 @@ public class Program
         "\n" +
         "Для выхода нажмите Ctrl-D.\n";
 
-    static MarkSheetContext context = null!;
-    static MarkRepository markRepository = null!;
-    static StudentRepository studentRepository = null!;
-    static CourseRepository courseRepository = null!;
-    static GroupRepository groupRepository = null!;
-    static TermRepository termRepository = null!;
-    static UniversityStaffRepository universityStaffRepository = null!;
-    static GetMarksheetUseCase getMarksheetUseCase = null!;
-    static ManageMarksInteractor manageMarksInteractor = null!;
+    private readonly GetMarksheetUseCase getMarksheetUseCase;
+    private readonly GetPeopleUseCase getPeopleUseCase;
+    private readonly GetGroupsUseCase getGroupsUseCase;
+    private readonly GetTermsUseCase getTermsUseCase;
+    private readonly CourseInteractor courseInteractor;
+    private readonly StudentInteractor studentInteractor;
+    private readonly ManageMarksInteractor manageMarksInteractor;
 
-    public static void Main()
+    public ConsoleIO(
+        GetMarksheetUseCase getMarksheetUseCase,
+        GetPeopleUseCase getPeopleUseCase,
+        GetGroupsUseCase getGroupsUseCase,
+        GetTermsUseCase getTermsUseCase,
+        CourseInteractor courseInteractor,
+        StudentInteractor studentInteractor,
+        ManageMarksInteractor manageMarksInteractor)
     {
-        context = new MarkSheetContext();
-        
-        markRepository = new MarkRepository(context);
-        studentRepository = new StudentRepository(context);
-        courseRepository = new CourseRepository(context);
-        groupRepository = new GroupRepository(context);
-        termRepository = new TermRepository(context);
-        universityStaffRepository = new UniversityStaffRepository(context);
-        
-        getMarksheetUseCase = new GetMarksheetUseCase(
-            markRepository, termRepository, studentRepository, courseRepository, groupRepository);
-        manageMarksInteractor = new ManageMarksInteractor(
-            markRepository, studentRepository, courseRepository);
+        this.getMarksheetUseCase = getMarksheetUseCase;
+        this.getPeopleUseCase = getPeopleUseCase;
+        this.getGroupsUseCase = getGroupsUseCase;
+        this.getTermsUseCase = getTermsUseCase;
+        this.courseInteractor = courseInteractor;
+        this.studentInteractor = studentInteractor;
+        this.manageMarksInteractor = manageMarksInteractor;
+    }
 
+    public void Loop()
+    {
         Console.WriteLine(WELCOME_STRING);
-
-        try {
+        try
+        {
             for (;;)
             {
                 Console.Write("-> ");
@@ -60,7 +61,8 @@ public class Program
                 if (input == null)
                     throw new EndOfStreamException();
 
-                switch (input.Trim()) {
+                switch (input.Trim())
+                {
                     case "": break;
                     case "people":
                         PrintPeople();
@@ -86,16 +88,14 @@ public class Program
                 }
             }
         }
-        catch (EndOfStreamException) {}
+        catch (EndOfStreamException) { }
         finally
         {
-            context.SaveChanges();
-            context.Dispose();
             Console.WriteLine();
         }
     }
 
-    private static Func<string, (bool, TEntity?)> entityFinder<TEntity>(
+    static Func<string, (bool, TEntity?)> entityFinder<TEntity>(
         Func<int, TEntity?> findById,
         string notFoundMessage
     ) where TEntity : class
@@ -122,16 +122,41 @@ public class Program
         };
     }
 
-    static void HandleMark()
+    static T Ask<T>(
+        string prompt,
+        Func<string, (bool, T?)> retriever,
+        Action? help = null)
+    {
+        for (; ; )
+        {
+            Console.Write(prompt);
+            var input = Console.ReadLine();
+            if (input == null)
+                throw new EndOfStreamException();
+
+            input = input.Trim();
+            if (help != null && input == "?")
+            {
+                help();
+                continue;
+            }
+
+            var (ok, result) = retriever(input);
+            if (ok)
+                return result!;
+        }
+    }
+
+    private void HandleMark()
     {
         var course = Ask(
             "ИД курса (? = показать список): ",
-            entityFinder(courseRepository.GetById, "Курс не найден"),
+            entityFinder(courseInteractor.GetById, "Курс не найден"),
             PrintCourses
         );
         var student = Ask(
             "ИД студента (? = показать список): ",
-            entityFinder(studentRepository.GetById, "Студент не найден"),
+            entityFinder(studentInteractor.GetById, "Студент не найден"),
             PrintGroups
         );
         var dateText = Ask(
@@ -172,93 +197,51 @@ public class Program
             );
             Console.WriteLine(result.Message);
         }
-
-        context.SaveChanges();
     }
 
-    static T Ask<T>(
-        string prompt,
-        Func<string, (bool, T?)> retriever,
-        Action? help = null
-    )
+    private void PrintPeople()
     {
-        for (;;)
-        {
-            Console.Write(prompt);
-            var input = Console.ReadLine();
-            if (input == null)
-                throw new EndOfStreamException();
-
-            input = input.Trim();
-            if (help != null && input == "?")
-            {
-                help();
-                continue;
-            }
-
-            var (ok, result) = retriever(input);
-            if (ok)
-                return result!;
-        }
-    }
-
-    static void PrintPeople()
-    {
-        var students = studentRepository.GetAll()
-            .Select(s => s.ToUI() as Person)
-            .ToList();
-        var staff = universityStaffRepository.GetAll()
-            .Select(u => u.ToUI() as Person)
-            .ToList();
-
-        var people = students.Concat(staff).OrderBy(p => p.FamilyName);
-
+        var people = getPeopleUseCase.Execute();
         foreach (var person in people)
         {
-            Console.WriteLine(person);
+            Console.WriteLine(person.ToUI());
         }
     }
 
-    static void PrintGroups()
+    private void PrintGroups()
     {
-        var groups = groupRepository.GetAll();
-        var students = studentRepository.GetAll();
+        var groupsWithStudents = getGroupsUseCase.Execute();
 
-        foreach (var group_ in groups)
+        foreach (var groupData in groupsWithStudents)
         {
-            Console.WriteLine(group_.ToUI());
-            
-            var groupStudents = students
-                .Where(s => s.GroupId == group_.Id)
-                .OrderBy(s => s.FamilyName)
-                .Select(s => s.ToUI());
+            Console.WriteLine(groupData.Group.ToUI());
 
-            foreach (var student in groupStudents)
+            foreach (var student in groupData.Students)
             {
-                Console.WriteLine($"    {student.ShowInGroup()}");
+                Console.WriteLine($"    {student.ToUI().ShowInGroup()}");
             }
         }
     }
 
-    static void PrintCourses()
+    private void PrintCourses()
     {
-        var courses = courseRepository.GetAll();
+        var courses = courseInteractor.GetAll();
         foreach (var course in courses)
         {
             Console.WriteLine(course.ToUI());
         }
     }
 
-    static void PrintTerms()
+    private void PrintTerms()
     {
-        var terms = termRepository.GetAll();
+        var terms = getTermsUseCase.Execute();
         foreach (var term in terms)
         {
             Console.WriteLine(term.ToUI());
         }
     }
 
-    static void ShowMarkSheet()
+    private void ShowMarkSheet()
     {
         var marksheetData = getMarksheetUseCase.Execute();
 
@@ -276,12 +259,12 @@ public class Program
                 {
                     var uiGroup = groupData.Group.ToUI();
                     Console.WriteLine($"    {uiGroup.Name}");
-                        
+
                     foreach (var studentData in groupData.Students)
                     {
                         var uiStudent = studentData.Student.ToUI();
                         Console.WriteLine($"      {uiStudent.ShowInGroup()}");
-                            
+
                         foreach (var mark in studentData.Marks)
                         {
                             var uiMark = mark.ToUI();

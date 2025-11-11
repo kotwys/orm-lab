@@ -27,6 +27,7 @@ namespace Data.Repositories
                 ReadOnly = mark.ReadOnly
             };
             _context.Marks.Add(entity);
+            _context.SaveChanges();
         }
 
         public void Update(Domain.Entities.Mark mark)
@@ -40,6 +41,7 @@ namespace Data.Repositories
             {
                 entity.Value = mark.Value;
             }
+            _context.SaveChanges();
         }
 
         public void Delete(int studentId, int courseId, DateTime date)
@@ -49,6 +51,7 @@ namespace Data.Repositories
             {
                 _context.Marks.Remove(entity);
             }
+            _context.SaveChanges();
         }
 
         public List<Domain.Entities.Mark> GetAll() =>
