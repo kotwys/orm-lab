@@ -1,5 +1,5 @@
-using Domain.UseCases;
-using Domain.Interactors;
+using Domain.Logic.UseCases;
+using Domain.Logic.Interactors;
 using UI.Entities;
 using static UI.DomainExtensions;
 

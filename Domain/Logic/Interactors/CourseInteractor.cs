@@ -1,7 +1,7 @@
 using Data.Repositories;
 using Domain.Entities;
 
-namespace Domain.Interactors
+namespace Domain.Logic.Interactors
 {
     public class CourseInteractor
     {

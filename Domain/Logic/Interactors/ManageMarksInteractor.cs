@@ -1,7 +1,7 @@
 using Domain.Entities;
 using Data.Repositories;
 
-namespace Domain.Interactors
+namespace Domain.Logic.Interactors
 {
     public class ManageMarksInteractor
     {

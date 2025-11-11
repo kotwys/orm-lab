@@ -1,7 +1,7 @@
 using Data.Repositories;
 using Domain.Entities;
 
-namespace Domain.UseCases
+namespace Domain.Logic.UseCases
 {
     public class GetGroupsUseCase
     {

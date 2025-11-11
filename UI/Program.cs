@@ -1,7 +1,7 @@
 using Data;
 using Data.Repositories;
-using Domain.Interactors;
-using Domain.UseCases;
+using Domain.Logic.Interactors;
+using Domain.Logic.UseCases;
 using UI;
 
 var context = new MarkSheetContext();
