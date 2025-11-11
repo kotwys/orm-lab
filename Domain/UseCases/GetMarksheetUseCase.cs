@@ -1,5 +1,5 @@
-using Domain.Entities;
 using Data.Repositories;
+using Domain.Entities;
 
 namespace Domain.UseCases
 {

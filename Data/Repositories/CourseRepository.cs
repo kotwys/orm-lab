@@ -1,6 +1,3 @@
-using Data.Entities;
-using Domain.Entities;
-
 namespace Data.Repositories
 {
     public class CourseRepository

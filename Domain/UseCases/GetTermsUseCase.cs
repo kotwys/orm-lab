@@ -7,14 +7,10 @@ namespace Domain.UseCases
     {
         private readonly TermRepository _termRepository;
 
-        public GetTermsUseCase(TermRepository termRepository)
-        {
+        public GetTermsUseCase(TermRepository termRepository) =>
             _termRepository = termRepository;
-        }
 
-        public IEnumerable<Term> Execute()
-        {
-            return _termRepository.GetAll();
-        }
+        public IEnumerable<Term> Execute() =>
+            _termRepository.GetAll();
     }
 }

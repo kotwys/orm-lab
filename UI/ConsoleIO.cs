@@ -211,11 +211,9 @@ public class ConsoleIO
     private void PrintGroups()
     {
         var groupsWithStudents = getGroupsUseCase.Execute();
-
         foreach (var groupData in groupsWithStudents)
         {
             Console.WriteLine(groupData.Group.ToUI());
-
             foreach (var student in groupData.Students)
             {
                 Console.WriteLine($"    {student.ToUI().ShowInGroup()}");
@@ -244,27 +242,22 @@ public class ConsoleIO
     private void ShowMarkSheet()
     {
         var marksheetData = getMarksheetUseCase.Execute();
-
         foreach (var termData in marksheetData.Terms)
         {
             var term = termData.Term?.ToUI();
             Console.WriteLine(term?.Name ?? "Неизвестный семестр");
-
             foreach (var courseData in termData.Courses)
             {
                 var uiCourse = courseData.Course.ToUI();
                 Console.WriteLine($"  {uiCourse}");
-
                 foreach (var groupData in courseData.Groups)
                 {
                     var uiGroup = groupData.Group.ToUI();
                     Console.WriteLine($"    {uiGroup.Name}");
-
                     foreach (var studentData in groupData.Students)
                     {
                         var uiStudent = studentData.Student.ToUI();
                         Console.WriteLine($"      {uiStudent.ShowInGroup()}");
-
                         foreach (var mark in studentData.Marks)
                         {
                             var uiMark = mark.ToUI();
